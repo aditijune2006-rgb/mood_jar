@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8e9ec">
+<title>The Mood Jar — a little note for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4d3544;--soft:#7d6473;--rose:#a94f72;--blush:#f8e9ec;--paper:#fffcf9;--line:#ead3da}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blush);color:var(--ink);font:16px/1.7 'DM Sans',sans-serif}
+.page{width:min(980px,100% - 40px);margin:auto;padding:24px 0 40px}
+h1,h2,.serif{font-family:'Playfair Display',Georgia,serif;line-height:1.2}
+.brand{font:italic 500 20px 'Playfair Display',serif;margin:0}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:48px 0 64px}
+h1{font-size:clamp(40px,6vw,64px);margin:0 0 20px}
+.hero p{max-width:50ch;margin:0 0 14px;color:var(--soft)}
+.hero .sign{font:italic 19px 'Playfair Display',serif;color:var(--rose)}
+.jar-wrap{text-align:center}
+.jar{background:none;border:0;padding:0;width:min(300px,80vw);cursor:pointer}
+.jar svg{display:block;width:100%;overflow:visible;transform-origin:50% 95%}
+.jar:hover svg{transform:rotate(-2deg)}
+.jar.shake svg{animation:shake .6s}
+@keyframes shake{20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+.hint{margin:14px 0 0;color:var(--soft);font-size:14px}
+.picker{background:var(--paper);border-radius:28px;padding:36px}
+h2{font-size:28px;margin:0 0 4px;text-align:center}
+.picker>p{margin:0 0 24px;text-align:center;color:var(--soft)}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mood{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:none;color:var(--ink);font:600 15px/1.3 'DM Sans',sans-serif;cursor:pointer}
+.mood:hover{background:var(--blush);border-color:var(--rose)}
+.mood b{font-size:28px;font-weight:400}
+.mood small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.links{text-align:center;margin-top:24px}
+.btn{border:1px solid var(--line);border-radius:30px;background:var(--paper);color:var(--ink);font:600 14px 'DM Sans',sans-serif;padding:10px 18px;cursor:pointer}
+.btn.main{background:var(--rose);border-color:var(--rose);color:#fff}
+dialog{width:min(580px,100% - 28px);max-height:88vh;border:0;border-radius:8px 26px 26px 26px;padding:30px;background:var(--paper);color:var(--ink);box-shadow:0 30px 70px #4d354455}
+dialog::backdrop{background:#4d354499}
+dialog[open]{animation:unfold .35s ease-out}
+@keyframes unfold{from{opacity:0;transform:scaleY(.7)}}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:start;color:var(--rose);font-size:14px}
+.x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--soft)}
+.text{font:17px/1.9 'Playfair Display',Georgia,serif;white-space:pre-line}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.status{min-height:22px;margin:10px 0 0;font-size:13px;color:var(--soft)}
+.item{border-top:1px solid var(--line);padding:6px 0}
+footer{text-align:center;margin-top:36px;color:var(--soft);font:italic 15px/1.8 'Playfair Display',serif}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px;padding:32px 0 40px}.jar-wrap{order:-1}.jar{width:220px}.moods{grid-template-columns:1fr 1fr}.picker{padding:24px 14px}.mood{flex-direction:column;text-align:center;gap:4px;padding:14px 8px}.mood:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+body{background:linear-gradient(165deg,#ffd9e4,#fbe6f0 40%,#eadcf8) fixed;min-height:100vh}
+.brand,h1,h2,.hero .sign,footer,.love{font-family:'Dancing Script',cursive;font-style:normal}
+.brand{font-size:30px;text-align:center;color:var(--rose)}
+h1{color:#a3305f;font-size:clamp(48px,7vw,80px);line-height:1.05;text-shadow:0 3px 0 #fff}
+h2{font-size:36px;color:#a3305f}
+.note{position:relative;background:var(--paper);padding:30px 28px 18px;border-radius:6px 30px 6px 30px;box-shadow:0 18px 40px #a94f7233;transform:rotate(-1deg)}
+.note:before{content:"";position:absolute;width:110px;height:26px;top:-12px;left:calc(50% - 55px);background:#f4b6c9cc;transform:rotate(3deg)}
+.hero .sign{font-size:28px}
+.jar{filter:drop-shadow(0 0 28px #ff8fb5aa)}
+.jar svg{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.picker{background:#fffcf9d9;border:2px dashed #e7a6bd;box-shadow:0 18px 40px #a94f7222}
+.mood{background:#fff;box-shadow:0 5px 0 #f4c6d5;border-radius:22px}
+.mood:hover{transform:translateY(-3px)}
+.btn.main{background:linear-gradient(135deg,#c4487a,#a3305f);padding:13px 26px;box-shadow:0 8px 20px #a94f7255}
+dialog{border:3px solid #f4b6c9;border-radius:26px;text-align:center}
+dialog .text{text-align:left}
+.seal{width:62px;height:62px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0668f,#9c2753);color:#fff;font-size:28px;line-height:62px}
+.actions{justify-content:center}
+footer{font-size:26px;color:#a3305f}
+.fly{position:fixed;bottom:-40px;pointer-events:none;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fly{display:none}}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="brand">The Mood Jar ♡</p>
+<header class="hero">
+<div class="note"><h1>For my favourite person.</h1><p>Even when I can't be right there with you, I made this little jar for you. For the days when you're feeling low, when you need a little smile, or when you just need to be reminded that someone loves you.</p><p>I might not always be there beside you to give you a hug, hold your hand or make everything feel better, but I hope these little letters make you feel a little closer to me. Whenever you miss me, need me, or just want a little love, open a note. There's always a piece of my heart waiting for you here. ❤️</p><p class="sign">All my love, always. ♡</p></div>
+<div class="jar-wrap">
+<button class="jar" id="jar" aria-label="Shake the jar for a love note">
+<svg viewBox="0 0 240 310" aria-hidden="true">
+<ellipse cx="120" cy="297" rx="92" ry="9" fill="#4d3544" opacity=".12"/>
+<path d="M70 52h100v18c0 14 46 22 46 62v126c0 24-16 36-40 36H64c-24 0-40-12-40-36V132c0-40 46-48 46-62z" fill="#fff" opacity=".6"/>
+<g id="notes"></g>
+<path d="M70 52h100v18c0 14 46 22 46 62v126c0 24-16 36-40 36H64c-24 0-40-12-40-36V132c0-40 46-48 46-62z" fill="none" stroke="#b98a9c" stroke-width="3"/>
+<path d="M40 138v112" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+<rect x="72" y="16" width="96" height="34" rx="8" fill="#c99b74"/>
+<rect x="62" y="48" width="116" height="14" rx="7" fill="#fff" stroke="#b98a9c" stroke-width="3"/>
+<path d="M71 71q49 9 98 0M150 75l13 40" fill="none" stroke="#9a7458" stroke-width="3"/>
+<path d="M150 112l27-6 10 34-27 8z" fill="#f3dcb8"/><text x="161" y="134" font-size="16" fill="#a94f72">♥</text>
+<rect x="52" y="163" width="136" height="52" rx="10" fill="#fffcf9" stroke="#ead3da"/>
+<text x="120" y="194" text-anchor="middle" font-family="Playfair Display,serif" font-style="italic" font-size="15" fill="#4d3544">open when needed</text>
+</svg>
+</button>
+<p class="hint">Tap the jar for a surprise bit of love.</p>
+</div>
+</header>
+<section class="picker">
+<h2>How are you feeling today?</h2>
+<p>No need to overthink it. Just choose what feels right.</p>
+<div class="moods"><button class="mood" data-mood="sad"><b aria-hidden="true">🥺</b><span>Feeling sad<small>a gentle hug</small></span></button><button class="mood" data-mood="anxious"><b aria-hidden="true">😰</b><span>Anxious<small>one breath at a time</small></span></button><button class="mood" data-mood="angry"><b aria-hidden="true">😤</b><span>Frustrated<small>room to breathe</small></span></button><button class="mood" data-mood="happy"><b aria-hidden="true">🥰</b><span>Happy<small>keep the sparkle</small></span></button><button class="mood" data-mood="lonely"><b aria-hidden="true">🌙</b><span>Lonely<small>you are not forgotten</small></span></button><button class="mood" data-mood="tired"><b aria-hidden="true">😴</b><span>Exhausted<small>permission to rest</small></span></button><button class="mood" data-mood="love"><b aria-hidden="true">💗</b><span>Need some love<small>a little reassurance</small></span></button><button class="mood" data-mood="unmotivated"><b aria-hidden="true">🌱</b><span>Unmotivated<small>start small</small></span></button><button class="mood" data-mood="missyou"><b aria-hidden="true">🥺</b><span>Missing me?<small>a little piece of us</small></span></button></div>
+</section>
+<div class="links"><button class="btn main" id="hug">🤗 Tap for a hug</button><p class="hint" id="hugText" role="status"></p></div>
+<footer>A reminder: you don’t have to have it all figured out.<br>Made with all my love ♡</footer>
+</main>
+<dialog id="letter" aria-labelledby="mood">
+<div class="seal" aria-hidden="true">♥</div>
+<div class="top"><span id="mood"></span><button class="x" data-close aria-label="Close letter">×</button></div>
+<h2 style="text-align:left" id="title"></h2>
+<p class="text" id="text"></p>
+<p class="serif" style="text-align:right;color:var(--rose)">with a little love, always ♡</p>
+<div class="actions"><button class="btn main" id="again">♡ Open another note</button></div>
+</dialog>
+<script>
+const letters = {
+sad:[
+"Hey, you. It's okay if today feels a little heavier than usual. You don't have to put on a brave face or find a silver lining right away. Let yourself feel what you feel. This moment is not your whole story, and softer days can still find you. For now, be gentle with yourself.",
+"Just a tiny reminder: you are allowed to have hard days without calling your whole life hard. You are doing better than you think, even if all you managed today was getting through it. That counts. Please give yourself some credit, sweetheart.",
+"Imagine someone you love feeling exactly the way you do right now. You'd never tell them they're failing. You'd sit beside them, listen, and remind them they're worthy of love. You deserve that same kindness from yourself. Sending you the warmest little hug."
+,
+"Hey love, you don't have to turn this day around all at once. If all you can do is get through the next hour, that's enough. Be soft with yourself. I wish I could sit beside you, make you something warm and remind you that this feeling will not last forever. ♡",
+"Some days are just a little grey, and that's okay. You are still the same wonderful person on the grey days as you are on the sunny ones. Nothing about a difficult day makes you any less special to me.",
+"I wish I could take the heaviness off your shoulders, even for five minutes. Since I can't do that from here, please let this note remind you that you don't have to pretend with me. You can tell me when things are hard. I'm here.",
+"Baby, take today slowly. You don't need to reply to everyone, finish everything or smile just to make other people comfortable. Take care of yourself first. I am sending you the longest hug.",
+"One bad moment cannot erase all the good things you've done or all the beautiful things still waiting for you. Please don't be too hard on yourself. I believe in you, even when today makes that difficult to believe.",
+"If I were there, I'd pull you close and let you be quiet for as long as you needed. No fixing, no advice unless you asked. Just me reminding you that you're loved. Imagine that hug for now. ❤️",
+"You're allowed to have a day when you aren't your most cheerful self. You don't owe the world constant positivity. Take a breath, have a little something to eat, and give yourself permission to begin again tomorrow.",
+"Please remember that you have made it through days you once thought would be impossible. That strength is still in you, even if you can't feel it right now. One small moment at a time, sweetheart.",
+"I hope you can find one tiny comforting thing today: your favourite song, a warm drink, a silly video or a few minutes of fresh air. You deserve little pockets of peace, especially on days like this.",
+"Hey, don't measure your life by how you feel on its hardest day. Your story is still unfolding, and there is so much more ahead than this one moment. I'm cheering for you from wherever I am.",
+"I know I can't magically make everything okay, but I can remind you that you don't have to face it feeling unloved. You have me. You can lean on me, talk to me, or simply let me sit with you.",
+"Be proud of yourself for making it this far. Even if nobody saw the effort it took, I hope you recognise it. I do. I see how hard you try, and I love you through every version of you.",
+"Maybe today calls for a slower pace and a little extra kindness. Cancel what can wait, put on something comfortable and let yourself breathe. You are allowed to make space for your own heart.",
+"Sending you a tiny reminder wrapped in a big hug: you matter, your feelings matter, and you are never a burden for having a hard time. I would rather know how you're really doing than have you hide it from me.",
+"Don't let a difficult chapter convince you that the whole book is sad. There are still laughs to come, places to see, hugs to share and memories we haven't made yet. Hold on to that, okay?",
+"I wish I could look into your eyes and tell you this properly: you're doing enough, you're loved so much, and you don't have to figure everything out tonight. Rest your mind, my favourite person.",
+"And one last thing, love: you never have to hide a difficult day from me. I want to know the real you, not just the cheerful updates. I'm here for the quiet days too, with all my love."],
+anxious:[
+"Take a slow breath with me. Unclench your jaw, drop your shoulders, and let this moment be just this moment. You do not need to solve tomorrow today. Focus on the next small thing in front of you. One step is enough. You are here, and that is a good place to begin.",
+"Dear overthinker, not every thought is a prediction, and not every possibility is a problem you need to prepare for. You can pause. You can take things as they come. Give yourself permission to exist without having every answer.",
+"Let's make the world a little smaller for a minute. Feel your feet on the floor. Notice one thing you can see, one thing you can hear, and one thing that feels comforting. You only need to be here right now. The rest can wait."
+,
+"Baby, pause for a second. Breathe in slowly, then let it out a little longer. You are not required to solve every possible problem right now. Come back to this moment; I'm sending you calm and the biggest hug. ♡",
+"Your mind might be showing you a hundred different outcomes, but you only have to handle the one moment you're actually in. Let's take it one step at a time. You can deal with tomorrow when tomorrow arrives.",
+"Just because something could happen doesn't mean it will. Try not to make yourself live through every imagined version of the future. Right now, you're here, you're safe in this moment, and that's enough.",
+"If I were next to you, I'd hold your hand and remind you to slow down. Since I'm not, squeeze your own hand gently and imagine mine there. You don't have to carry every worry by yourself.",
+"Hey, sweetheart. You can take a break from thinking. Put your phone down for a minute, relax your shoulders and take a sip of water. A pause is not falling behind. It's giving yourself room to breathe.",
+"You don't need the perfect plan before you take the next step. You can be nervous and still do it. Courage doesn't always feel confident; sometimes it just looks like trying while your hands are shaking.",
+"Let's not let one uncertain thing take over your whole day. Name the next small thing you can control and leave the rest for later. You deserve a little peace between all those thoughts.",
+"Your worries are loud, but they are not always telling the truth. You are capable of handling things as they come. You have figured out difficult moments before, and you can figure out this one too.",
+"Imagine me telling you to unclench your jaw, relax your forehead and stop holding your breath. There you go. Take it easy, love. Nothing needs to be solved in this exact second.",
+"Even if things don't go exactly as planned, it doesn't mean everything will fall apart. There are other routes, second chances and people who can help. You are not out of options.",
+"Try this with me: breathe in for four, pause gently, and breathe out slowly. Do it once more if you need to. You don't have to force yourself to feel okay; just give yourself a little space.",
+"I know uncertainty can be exhausting, especially when you care so much about getting things right. But you are allowed to learn as you go. You don't have to know every answer to be doing well.",
+"Sweetheart, your worth is not hanging on the outcome of one test, meeting, decision or conversation. Whatever happens, you are still you, and I will still be so proud of you.",
+"Let the thoughts pass without chasing every single one. You can notice a worry and choose not to follow it all the way down. Bring your attention back to something kind and real around you.",
+"You've got this, but you also don't have to do it all alone. Call me if you want to talk, even if you don't know what to say. We can figure out the next little step together.",
+"One thing at a time, my love. Not the whole week, not the whole future, just the next thing. I'm proud of you for trying, and I hope you give yourself the same patience you give everyone else.",
+"You are allowed to take things slowly and ask for reassurance. You don't need to apologise for having a worried mind. I'm proud of you for doing your best, and I'm right here whenever you need me."],
+angry:[
+"Your feelings are allowed to take up space. You don't have to pretend something didn't hurt or that everything is fine. Give yourself a little distance before deciding what to do next. You can honour your feelings without letting this moment decide the whole day.",
+"Hey, take a pause. You deserve a moment that isn't filled with reacting, explaining, or holding everything together. Get some water, step outside, or sit quietly. You can come back to this when your mind feels a little less crowded.",
+"Being upset doesn't make you difficult. It means something matters to you. Try to offer yourself the patience you wish the world had offered you. You can figure out the next step when you're ready."
+,
+"Before you reply or make a decision, give yourself a little breathing room. You don't have to swallow your feelings, but you also don't have to let the first wave of anger choose your words. Take your time, love.",
+"It's okay to be annoyed. Something clearly got to you, and you don't need to pretend otherwise. Step away for a moment, get comfortable and come back when you feel ready. I'm on your side. ♡",
+"Hey baby, you deserve to be heard without having to shout to prove that something matters. Let yourself cool down, then decide what you want to say. Your feelings deserve care, including from you.",
+"Not everything needs an immediate response. Sometimes the kindest thing you can do for yourself is wait until the frustration settles. You can protect your peace and still stand up for yourself.",
+"I wish I could bring you a snack and distract you until the world seems less irritating. For now, take a breath. This one frustrating moment doesn't get to own the rest of your day.",
+"You are allowed to set boundaries. Being understanding doesn't mean accepting everything, and being kind doesn't mean keeping quiet when something hurts. Take a moment and trust yourself to choose what feels right.",
+"Please don't turn someone else's behaviour into a reason to be cruel to yourself. You didn't deserve to have your day spoiled. Do something that helps you reset, even if it's just stepping outside.",
+"Put the argument down for a little while, sweetheart. You can pick it back up when you have more energy. Your peace is important too, and you don't have to spend all of it proving a point.",
+"I know you can feel things deeply, and that's not a bad thing. Just remember to give yourself time between feeling something and acting on it. You deserve to respond in a way that feels true to you.",
+"Let's make a tiny reset: wash your face, stretch your shoulders, play one song you love and take a few minutes away from whatever annoyed you. You can start fresh from here.",
+"You don't have to make everyone understand you today. Say what needs to be said when you're ready, and let the rest go if it isn't worth your energy. I hope your heart feels lighter soon.",
+"Even when you're frustrated, you're still deserving of tenderness. You don't have to become cheerful before you deserve a hug. Consider this your reminder that I'm sending one right now.",
+"Sometimes things are unfair, inconvenient or just plain irritating. You can acknowledge that without letting it ruin everything else. Find one small thing that is still going right today.",
+"I hope you remember that taking a pause is not losing. It's choosing not to give a temporary feeling control over what happens next. I believe you'll handle this in your own time.",
+"If someone crossed a line, you can say so calmly and clearly when you're ready. You don't need to apologise for having boundaries. Just make sure you look after yourself in the process.",
+"Come here, grumpy boy. I wish I could kiss your forehead and make you laugh a little. Until then, unclench your fists, take a breath and remember that you are loved, even on your grumpy days.",
+"Let the first wave pass before you decide what this moment means. You can be honest about what upset you and still choose a response that protects your peace. Take care of that lovely heart of yours."],
+happy:[
+"Look at you, collecting a little sunshine! I hope you let yourself enjoy this feeling without waiting for something to go wrong. You deserve ordinary days that feel magical and little moments that make you smile for no reason. Keep a piece of this joy for later.",
+"Please remember this version of today. The lightness, the laughter, the tiny things that made your heart feel full. You deserve happiness that doesn't need an explanation. I hope more beautiful little moments find their way to you.",
+"Here's your official reminder to romanticise this moment. Play the song, take the picture, eat the treat, tell someone the good news. Let yourself be happy out loud. The world needs your sparkle."
+,
+"I hope you know how much I love seeing you happy. I wish I could be there to see that smile up close and probably tease you about it. Save a little bit of this joy for the days that need it. ❤️",
+"Please take a picture in your mind of this exact feeling. The good news, the laughter, the peaceful little moment. You deserve happiness that feels easy, and I hope there's so much more of it ahead.",
+"If today is a good day, let it be a good day without searching for a reason to worry. Enjoy the food, the music, the sunshine, the silly conversations. You don't have to earn this happiness.",
+"Your happiness makes me happy too. I hope you celebrate the little wins as loudly as the big ones, because every bit of progress deserves a moment. I'm so proud of you, always.",
+"Here's a reminder to tell me what made you smile today. I want to hear all the tiny details, even the ones you think are silly. I love being part of your happy moments, near or far.",
+"May this day give you a hundred little reasons to grin. And if you catch yourself smiling for no reason, keep going. It's a lovely look on you, my favourite person.",
+"Do something just because it makes you happy today. Order the thing, play the game, listen to that song again. Life is made of little joys, and you deserve to enjoy yours.",
+"I hope you never feel you have to make your happiness smaller around anyone. Laugh loudly, be excited, talk about the things you love. The world gets a brighter version of you that way.",
+"Sending you a kiss for every good thing that happened today. That's a lot of kisses if your day has been as lovely as you deserve. Consider this note an unlimited supply. 💗",
+"Remember this feeling when things get busy again. Not as pressure to be happy all the time, but as proof that beautiful moments keep finding you. More are on their way.",
+"I wish I could be there to celebrate with you, even if it was just by getting your favourite food and making a fuss over you. For now, here's me cheering for you from afar!",
+"Good things look good on you, baby. I hope you keep making room for the people, hobbies and little adventures that make your eyes light up. You deserve a life with plenty of those.",
+"Today's assignment: enjoy yourself. No overthinking, no feeling guilty for taking a break, no rushing through the nice parts. Let the happy moments last a little longer.",
+"I hope you know that you don't need a special occasion to deserve a treat or a little celebration. Being here, growing and trying is reason enough. I'm proud of you.",
+"If I could bottle this version of your smile, I'd keep it close for every time I miss you. Since I can't, send me a picture or tell me about it. I want to share the joy.",
+"Keep being your wonderfully silly, thoughtful, brilliant self. I love all the little things that make you you, and I hope today reminds you how much there is to be happy about.",
+"I hope you get to look back on today and remember how good it felt. Keep choosing the little things that light you up. I can't wait to hear every detail and celebrate with you."],
+lonely:[
+"Even when your phone is quiet and the room feels too still, your worth hasn't changed. You are not less loved because someone hasn't checked in today. You matter beyond who messages, calls, or notices. I hope you find a small connection today, even if it's a smile from a stranger or a hello to someone you miss.",
+"Dear you, loneliness can make the world feel much bigger than it is. But you are part of it, and there are people you haven't met yet who will be glad they did. Until then, please don't mistake a quiet chapter for an unloved life.",
+"If I could, I'd sit beside you for a while. No pressure to talk, no need to be entertaining. Just company. You deserve friendships where you can show up exactly as you are. I hope you find a little warmth today."
+,
+"Even if we're not in the same place right now, please remember that you're not forgotten. I think of you in the middle of ordinary things, and I wish I could pop up beside you for a hug. Until then, I'm right here. ♡",
+"Quiet days can make you feel far away from everyone, but they don't mean you don't matter. You matter to me more than I can fit into one little note. Please reach out when you want company.",
+"If I could teleport for just ten minutes, I'd spend them sitting beside you, holding your hand and asking about your day. Since I can't, let this note be a little reminder that someone is thinking of you.",
+"You don't have to be surrounded by people to be worth knowing and loving. I hope you find a little connection today, and I hope you remember that you can always come talk to me.",
+"Sometimes loneliness is just wanting one familiar voice or one person who understands without a long explanation. I wish I could give you that in person right now. Sending you all my warmth, baby.",
+"Please don't mistake a quiet phone for a quiet heart. There is someone who misses you, cares about your day and wants to know how you're doing. It's me. Always me.",
+"If today feels a little empty, make yourself comfortable and do one thing that feels familiar. Put on a favourite show, make a warm drink or call someone you trust. You deserve company and care.",
+"I wish I could sit next to you without either of us needing to say anything. Just being close would be enough. Until our next hug, imagine my hand in yours. I miss you.",
+"You are not hard to love, and you are not easy to forget. Even when we're busy or far apart, you have a place in my thoughts. I hope this note makes the distance feel a little smaller.",
+"Hey, my favourite person. Tell me one random thing about your day, even if it seems unimportant. I want to hear your little stories. You never have to wait for a big reason to talk to me.",
+"Lonely moments pass, even when they seem to stretch on forever. Be gentle with yourself while they do. You deserve people who show up, and I hope you let the good ones get close.",
+"I hope you remember that being alone for a moment is not the same as being unloved. You are cared for, missed and appreciated. Here's a hug from me, with absolutely no expiry date.",
+"If I were there, we'd probably do something ordinary together and somehow make it special. I miss those little moments with you. We'll make more of them soon, okay?",
+"You can call me just because. You don't need a perfect conversation starter or an exciting update. I like hearing your voice, even when all you have to say is that you're bored.",
+"Sending a little piece of home your way. I hope you feel held by the people who care about you, and I hope you remember that I'm only a message away.",
+"You're one of my favourite people in this whole world. Distance, busy days and quiet evenings don't change that. I hope you feel a little less alone after reading this. ❤️",
+"Even from far away, I want to be someone you can reach for. You can send me a random thought, a picture of your day or just a little hello. I will always be happy to hear from you."],
+tired:[
+"You do not have to earn your rest. You are a person, not a machine, and your worth is not measured by how much you finish. Let something wait. Drink some water, get comfortable, and give your mind a little quiet. Rest is part of moving forward.",
+"Hey, you've been carrying enough for one day. It's okay to put some of it down. A slower day is not a wasted day. You are allowed to recharge without explaining yourself to anyone. Please take care of the person doing all this trying: you.",
+"Maybe today is not for doing more. Maybe it's for doing the basics, being kind to yourself, and calling that enough. You can begin again after a pause. The world will still be there."
+,
+"Baby, please put the to-do list down for a little while. You have done enough for today. Eat something, get comfortable and let your body rest. I'll be proud of you even when you're doing absolutely nothing. ♡",
+"You don't have to turn every spare minute into a productive one. Rest is not a reward for finishing everything; it's something you need because you're human. Please take care of yourself.",
+"If I were there, I'd make you lie down, bring you water and tell you to stop trying to do ten things at once. Since I'm not, consider this your official permission to take a break.",
+"Some days the biggest achievement is getting through the day. If that's all you have in you right now, that's enough. Tomorrow can have tomorrow's energy. Tonight, let yourself recharge.",
+"Your body and mind deserve the same care you give your work and responsibilities. Take a proper break, stretch a little and don't feel guilty about slowing down. I love you, not your checklist.",
+"Close your eyes for a moment, sweetheart. Let your shoulders drop. You don't have to be available to everyone every second. Give yourself a little quiet and come back when you're ready.",
+"You are allowed to say no to one more thing. You are allowed to postpone something. You are allowed to choose sleep over scrolling. Please choose yourself when you need to.",
+"I wish I could tuck you in and give you a forehead kiss. Until then, here's a reminder to get some rest. The world can wait a little; your well-being matters more.",
+"Being tired doesn't mean you're lazy or falling behind. It means you've been using your energy, and it needs replenishing. Be patient with yourself while you refill it.",
+"Try not to judge your whole week by what you can manage on your most exhausted day. Take the pressure off, do the essentials and let the rest wait. You deserve a softer evening.",
+"Even your favourite people need quiet time. You don't have to explain why you're tired or pretend you have more energy than you do. Just rest, love. I'll understand.",
+"Here's your reminder to drink some water, eat a proper meal and step away from the screen for a little bit. Tiny acts of care count, especially when you're running low.",
+"I hope tonight is gentle with you. May your pillow be cool, your mind be quiet and your sleep be deep. You deserve to wake up feeling a little more like yourself.",
+"You've been trying so hard, and I hope you notice that. You don't need to prove your dedication by exhausting yourself. Sustainable little steps are more than enough.",
+"Let's save the big decisions for when you're rested. Tired minds can make everything feel heavier. For now, do something comforting and give yourself permission to switch off.",
+"If all you manage today is to rest, then let that be enough. I'm proud of you for listening to what you need. Sending you a warm hug and a very gentle goodnight.",
+"Please don't spend the last of your energy being hard on yourself. You've done what you could with what you had today. Let that be enough, get some rest and let tomorrow begin fresh."],
+love:[
+"In case nobody has said it today: you are so worthy of love. Not because you're useful, successful, cheerful, or easy to be around. Just because you're you. You deserve tenderness on your messy days, patience when you're learning, and people who make you feel safe to be yourself.",
+"Consider this a little pocket-sized hug. I hope you remember that you don't need to shrink yourself to be chosen, or work endlessly to be appreciated. The right kind of love makes room for the real you. Please never settle for less kindness than you give.",
+"Hey, lovely human. You deserve flowers just because, messages that make you smile, laughter that makes your cheeks hurt, and a love that feels calm. Until those moments arrive, may you learn to give some of that gentleness to yourself."
+,
+"Just so we're clear: I love you on your best days, your worst days and all the very ordinary days in between. You never have to perform or prove anything to deserve my love. You're my person. ❤️",
+"If I could put one thing in your pocket today, it would be a tiny reminder that you are loved beyond words. Keep it with you when the day gets loud. I'm always rooting for you.",
+"You are one of the best parts of my life, and I hope you never forget that. I love your little habits, your random thoughts, your smile and even the things you don't notice about yourself.",
+"Here's a hug that starts at your shoulders and refuses to let go. I hope you feel safe, appreciated and cared for today. You deserve a love that makes room for every version of you.",
+"Sometimes I wish I could pause time just to stay in a moment with you a little longer. Until then, I'll keep collecting memories and sending you tiny reminders that you're my favourite.",
+"You don't have to be strong around me all the time. You can be unsure, quiet, silly, emotional or completely exhausted. I want the real you, not some perfect version.",
+"I hope you know how special you are to me. Not because of what you do for me, but because of who you are. I'm grateful that out of everyone in this world, I get to love you.",
+"Consider this your daily dose of affection: one forehead kiss, two cheek kisses and a very long hug. Redeem whenever necessary. No limit, no expiry, and absolutely no questions asked. ♡",
+"I love the way you make ordinary moments feel like memories. Even the simplest conversations with you can become the best part of my day. Thank you for being you.",
+"On days when you forget how wonderful you are, borrow my eyes for a minute. I see someone thoughtful, capable, funny and deeply lovable. I hope you learn to see that too.",
+"You are allowed to receive love without earning it. You don't have to fix everything, make everyone happy or always know what to do. Just being you is enough for me.",
+"If I had to choose my favourite notification, it would still be your name on my screen. If I had to choose my favourite place, it would be wherever I get to be with you.",
+"I hope you feel appreciated in all the little ways today. I notice your effort, I care about your feelings and I am grateful for you. Never think the small things go unseen.",
+"Whatever kind of day you're having, there's one thing you don't need to wonder about: you are loved. So, so much. Sending all of mine straight to you.",
+"I wish I could reach through this screen and kiss your forehead. Until I can, read this again whenever you need reassurance: I'm lucky to have you, and I choose you every day.",
+"You're my favourite hello, my favourite distraction and one of my safest places. Thank you for letting me be close to you. I hope I make you feel as loved as you make me feel.",
+"If I could write one thing across the sky for you, it would be this: you are loved exactly as you are. I'm grateful for you in ways I probably don't say enough. Here's another little reminder. ♡"],
+unmotivated:[
+"You don't need a dramatic fresh start. You need one tiny step. Open the document, make the bed, take a shower, or simply stand by the window for a minute. Small beginnings are still beginnings. Your pace is allowed to be your own.",
+"Please don't compare your behind-the-scenes to someone else's highlight reel. You are not late to your own life. Progress can be quiet, uneven, and almost invisible. Keep showing up in the smallest way you can. It matters more than you know.",
+"Some days, motivation arrives after you begin, not before. So make the first step ridiculously small. Five minutes. One page. One message. And if today is a rest day, that is okay too. You are more than your productivity."
+,
+"Don't wait until you feel completely ready. Pick one tiny thing and start there. You can stop after five minutes if you need to. The goal isn't perfection; it's simply giving yourself a beginning. ♡",
+"Baby, you are not behind just because your pace looks different from someone else's. Your path is yours. Take the next small step without comparing it to somebody else's tenth step.",
+"Make the task so small that it feels almost silly. Open the file. Write one sentence. Clear one corner. Starting is often the hardest part, and you don't need to do the whole thing at once.",
+"You've got more in you than this moment is letting you see. Take a breath, choose one priority and give it a little attention. I believe in you, even on the days you don't feel particularly motivated.",
+"Progress doesn't always look impressive from the outside. Sometimes it looks like trying again, asking for help or showing up for ten minutes. Those things count too. Keep going gently.",
+"Remember why you started, but don't use that reason to punish yourself. You can adjust the plan, take a break and try a different approach. You are allowed to make progress your own way.",
+"If today feels impossible, lower the bar instead of giving up on yourself. Do the easiest useful thing. A little movement is still movement, and I am proud of every bit of effort.",
+"You don't need to have the whole staircase figured out. Just take the next step you can see. Then take a breath and look again. You'll get there one small decision at a time.",
+"Hey, my love. Imagine me cheering dramatically from the sidelines while you do one tiny task. That's how much I believe in you. Now go do the smallest possible version of the thing.",
+"Your future self doesn't need you to be perfect today. They just need you to begin somewhere, even if it's messy. Give yourself permission to make an imperfect start.",
+"Take a short break, clear your space and pick one thing to finish. Not ten things. One. You deserve the satisfaction of making a little progress without overwhelming yourself.",
+"Some days you will move quickly; some days you'll move slowly. Both are part of getting somewhere. Don't let a low-energy day convince you that you aren't capable.",
+"You have learned so many things by being a beginner first. Give yourself that same patience now. You don't have to be brilliant at something immediately to be worth trying.",
+"I know you have goals that matter to you. I hope you chase them with excitement, but also with kindness toward yourself. You deserve to enjoy the journey, not just the finish line.",
+"Put on a song, set a tiny timer and begin. When the timer ends, you can decide whether to continue. No pressure to transform your whole day in one go.",
+"I'm proud of the person you're becoming, not just the things you achieve. Keep taking those little steps, sweetheart. I'll be here cheering for you through every single one.",
+"You don't need to feel inspired to make a start. Just make the next step kind and manageable. I know you can do this, and I'll be cheering for you even if today's progress is tiny."],
+missyou:[
+"Hi baby. If you're opening this because you miss me, just imagine me giving you the biggest hug and refusing to let go for a little while. I wish I could be right there, stealing your attention and making you smile. Until I can, keep this little note close. I'm thinking of you, always. ❤️",
+"I know a screen and a little letter aren't the same as having me beside you. I wish I could hold your hand right now, kiss your forehead and remind you in person how much you mean to me. But distance doesn't make my love any smaller. You're with me in all the little moments, and I'm sending you a thousand hugs. I love you. Come back for another hug whenever you need one. ♡",
+"If I were there right now, I'd probably come close, wrap my arms around you and ask for one more minute. So consider this your virtual one-minute cuddle. Take a deep breath and picture me smiling at you. No matter how far apart we are, you have a person who cares about you so, so much. That's me. Always. 💗",
+"A tiny reminder from your girl: you are missed, you are loved, and you are never far from my thoughts. I hope your day is being kind to you. And if it isn't, I hope this makes it even a little softer. I can't wait for the next time I get to see you. Until then, here's all my love in a little jar. ♡"
+,
+"I wish I could be there for the most ordinary things with you right now: sitting next to you, stealing a bite of your food and asking what you're watching. I miss the little moments just as much as the big ones. Sending you a kiss. ❤️",
+"If you could see me right now, you'd probably catch me smiling at my phone because I'm thinking about you. I hope you know that even when we're busy doing our own things, you're still a very big part of my day.",
+"Close your eyes and imagine me giving you a hug from behind, resting my head on your shoulder and refusing to move. That's exactly where I'd like to be right now. I miss you, baby. ♡",
+"Distance is annoying, isn't it? I'd much rather be next to you than sending letters through a screen. But until I can see you, I hope these little notes remind you that my heart is right there with you.",
+"Here's a tiny reminder that someone is counting down to the next hug, the next hand-hold and the next time we get to laugh together. Spoiler: it's me. I miss you more than this jar can say.",
+"If today feels long, imagine the moment we see each other again. I already know I'm going to hug you for far too long. Until then, take care of yourself for me, okay?",
+"I hope something today reminds you of me in the sweetest way: a song, a silly joke, a place we talked about or even something completely random. I'll be finding little reminders of you too.",
+"Baby, if I were there, I'd probably interrupt whatever you're doing just to get a hug. Since I can't, this note is me asking for one. Please collect it and give it back to me when we meet.",
+"I miss your voice, your face and all the little expressions you make without realising. I hope we get to make another memory together soon. Until then, you're never far from my thoughts.",
+"Think of this as a little kiss delivered all the way from me to you. It might have taken the scenic route, but it arrived with a whole lot of love. I miss you, favourite person.",
+"I know this isn't quite the same as having me beside you, but I hope it makes you smile. Whenever you miss me, come back here. I'll be waiting in these little notes with another hug.",
+"If I could choose where to be for the next few minutes, I'd choose right next to you. No big plans needed. Just your hand in mine and a little time together. Soon, okay?",
+"Here's a secret: I sometimes catch myself wanting to tell you the tiniest things because you're the person I want to share them with. I miss having you close, and I can't wait for our next conversation.",
+"Sending you a virtual forehead kiss, a cheek kiss and one extra because I know you deserve it. Save the real ones for when I see you. I love you, and I miss you lots.",
+"Whenever the distance feels a little too much, remember that it's only distance. It doesn't change how much you mean to me or how excited I am for all the moments still waiting for us.",
+"Go about your day knowing there's a girl somewhere who is thinking about you, smiling at the thought of you and wishing she could give you a hug right now. That girl is me. Always. 💗"]
+};
+const moodNames={sad:"For when you're feeling sad",anxious:"For an anxious heart",angry:"For when things feel frustrating",happy:"A little note for your happy heart",lonely:"For when you feel lonely",tired:"For your tired soul",love:"A little reminder that you are loved",unmotivated:"For when you need a gentle nudge",missyou:"A little note from me to you"};
+let currentMood=null,currentLetter="",surprise=false;
+const $=id=>document.getElementById(id);
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function chooseLetter(mood){
+ currentMood=mood;currentLetter=pickOne(letters[mood].filter(l=>l!==currentLetter));
+ $("mood").textContent=moodNames[mood];$("text").textContent=currentLetter;
+ $("title").textContent=pickOne(["Dear you,","A little note,","Just a reminder,"]);
+ if(!$("letter").open)$("letter").showModal();
+ for(let i=0;i<8;i++)heart($("letter"));
+ $("letter").scrollTop=0;
+}
+// folded notes inside the jar
+const colors=["#f2b8cb","#d9cdf2","#f7df9e","#c6e2c8","#f6c7ac"];
+$("notes").innerHTML=Array.from({length:30},(_,i)=>{const x=38+(i%6)*28+(Math.floor(i/6)%2)*6,y=267-Math.floor(i/6)*21;return `<rect x="${x}" y="${y}" width="30" height="18" rx="4" fill="${colors[(i*3)%5]}" transform="rotate(${(i*47)%50-25} ${x+15} ${y+9})"/>`}).join("");
+document.querySelectorAll(".mood").forEach(b=>b.onclick=()=>{surprise=false;chooseLetter(b.dataset.mood)});
+let busy=false;
+$("jar").onclick=()=>{if(busy)return;busy=true;$("jar").classList.add("shake");setTimeout(()=>{$("jar").classList.remove("shake");busy=false;surprise=true;chooseLetter(pickOne(["love","missyou"]))},600)};
+$("again").onclick=()=>chooseLetter(surprise?pickOne(["love","missyou"]):currentMood);
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+
+// floating hearts
+function heart(parent=document.body){const h=document.createElement("span");h.className="fly";h.setAttribute("aria-hidden","true");h.textContent=pickOne(["💗","💕","♥","🌸","💌"]);h.style.cssText=`left:${Math.random()*95}%;font-size:${14+Math.random()*20}px;color:#e0668f;animation-duration:${5+Math.random()*5}s`;h.onanimationend=()=>h.remove();parent.appendChild(h)}
+setInterval(()=>{if(!document.hidden)heart()},900);
+$("letter").addEventListener("close",()=>$("letter").querySelectorAll(".fly").forEach(h=>h.remove()));
+const hugs=["Sending you the tightest hug. 🤗","One forehead kiss, just for you. 😘","Still hugging you. Not letting go yet. 💗","You are so, so loved. ♡"];
+let hugCount=0;
+$("hug").onclick=()=>{$("hugText").textContent=hugs[hugCount++%hugs.length];for(let i=0;i<25;i++)setTimeout(heart,i*60)};
+</script>
+</body>
+</html>
